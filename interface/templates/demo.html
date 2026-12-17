@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="page-header">
+    <div>
+        <h1>{{ title }}</h1>
+        <p class="summary">Проверка журнала и ограничения входа по IP</p>
+    </div>
+</header>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<form class="panel editor" method="post" action="{{ url_for('demo_access') }}">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <p>Верный пароль учебного ресурса — <code>{{ demo_password }}</code>. Вводите только учебные пароли.</p>
+    {% if system %}<p class="field-hint">Система защиты в журнале — {{ system }}</p>{% endif %}
+    {% if attempts is defined %}
+        <p>
+            <span class="badge {{ 'missed' if block_id else 'active' }}">{{ 'IP заблокирован' if block_id else 'IP доступен' }}</span>
+            Неудачных входов за час · <strong>{{ attempts }}</strong>
+        </p>
+    {% endif %}
+    <div class="field-grid">
+        <div class="field">
+            <label for="ip">Учебный IP</label>
+            <input id="ip" name="ip" value="{{ ip }}" inputmode="decimal" maxlength="15" required>
+            <span class="field-hint">От 192.0.2.1 до 192.0.2.254</span>
+        </div>
+        <div class="field">
+            <label for="password">Учебный пароль</label>
+            <input id="password" name="password" type="password" autocomplete="off" maxlength="64">
+        </div>
+    </div>
+    <div class="form-actions">
+        <button class="button primary" type="submit">Войти</button>
+        <a class="button" href="{{ url_for('table_view', name='zapis_zhurnala') }}">Журнал аудита</a>
+        {% if block_id %}<a class="button" href="{{ url_for('edit', name='blokirovka_ip', key=block_id) }}">Запись о блокировке</a>
+        {% else %}<a class="button" href="{{ url_for('table_view', name='blokirovka_ip') }}">Блокировки IP</a>{% endif %}
+    </div>
+</form>
+{% endblock %}

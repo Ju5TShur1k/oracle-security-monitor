@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="page-header">
+    <div>
+        <h1>{{ title }}</h1>
+        <p class="summary">Всего записей · {{ total }}</p>
+    </div>
+    <a class="button primary" href="{{ url_for('edit', name=active_table) }}">Добавить запись</a>
+</header>
+<div class="panel">
+    {% if rows %}
+    <div class="table-wrap" tabindex="0" role="region" aria-label="{{ title }}">
+        <table>
+            <caption class="visually-hidden">{{ title }}</caption>
+            <thead><tr>
+                <th scope="col">ID</th>
+                {% for header in headers %}<th scope="col">{{ header }}</th>{% endfor %}
+                <th scope="col">Действия</th>
+            </tr></thead>
+            <tbody>
+            {% for key, cells in rows %}
+                <tr>
+                    <td class="record-id">{{ key }}</td>
+                    {% for value, status in cells %}
+                        <td>{% if status %}<span class="badge {{ status }}">{{ value }}</span>{% else %}{{ value|display }}{% endif %}</td>
+                    {% endfor %}
+                    <td class="actions"><a href="{{ url_for('edit', name=active_table, key=key) }}" aria-label="Открыть запись {{ key }}">Открыть</a></td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}<p class="empty">Записей пока нет.</p>{% endif %}
+    {% if pages > 1 %}
+        <nav class="pagination" aria-label="Страницы">
+            {% if page > 1 %}<a class="button" href="{{ url_for('table_view', name=active_table, page=page-1) }}">Назад</a>{% endif %}
+            <span>Страница {{ page }} из {{ pages }}</span>
+            {% if page < pages %}<a class="button" href="{{ url_for('table_view', name=active_table, page=page+1) }}">Далее</a>{% endif %}
+        </nav>
+    {% endif %}
+</div>
+{% endblock %}

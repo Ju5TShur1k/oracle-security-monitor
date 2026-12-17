@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title }} · Мониторинг ИБ</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <a class="skip" href="#main">К содержанию</a>
+    <div class="layout">
+        <aside class="sidebar">
+            <a href="{{ url_for('home') }}" class="brand"><span aria-hidden="true"></span>Мониторинг ИБ</a>
+            <nav aria-label="Разделы">
+                <a href="{{ url_for('demo_access') }}"{% if request.endpoint == 'demo_access' %} aria-current="page"{% endif %}>Учебный вход</a>
+                <p>Рабочие данные</p>
+                {% for name, table in tables.items() %}
+                    {% if loop.index == 9 %}<p>Справочники</p>{% endif %}
+                    <a href="{{ url_for('table_view', name=name) }}"{% if active_table == name %} aria-current="page"{% endif %}>{{ table.title }}</a>
+                {% endfor %}
+                <p>Отчёты</p>
+                {% for key, report in reports.items() %}
+                    <a href="{{ url_for('report_view', key=key) }}"{% if active_report == key %} aria-current="page"{% endif %}>{{ report.title }}</a>
+                {% endfor %}
+            </nav>
+        </aside>
+        <main id="main">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    {% if category == 'error' %}<p class="error" role="alert">{{ message }}</p>
+                    {% else %}<p class="notice" role="status">{{ message }}</p>{% endif %}
+                {% endfor %}
+            {% endwith %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</body>
+</html>

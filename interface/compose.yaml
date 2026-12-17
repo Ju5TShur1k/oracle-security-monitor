@@ -1,0 +1,25 @@
+name: kp-ib
+services:
+  web:
+    build: .
+    ports:
+      - "127.0.0.1:8080:8000"
+    environment:
+      ORACLE_DSN: kp-ib-oracle:1521/FREEPDB1
+      ORACLE_USER: KP_IB
+    secrets:
+      - oracle-password
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/healthz', timeout=3).close()"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+networks:
+  default:
+    external: true
+    name: kp-ib-net
+
+secrets:
+  oracle-password:
+    environment: KP_IB_DB_PASSWORD

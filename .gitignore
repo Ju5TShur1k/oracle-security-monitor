@@ -1,0 +1,15 @@
+*.dpapi
+.env
+.env.*
+*.pem
+*.key
+*.log
+*.dmp
+__pycache__/
+*.py[cod]
+.venv/
+.idea/
+.vscode/
+formula-preview/
+*.docx
+*.pdf
